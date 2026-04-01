@@ -1,4 +1,4 @@
-﻿import { useEffect, useMemo, useState } from 'react'
+import { useEffect, useMemo, useRef, useState } from 'react'
 import { Download, LockKeyhole, Plus } from 'lucide-react'
 import { EmptyState } from '../components/EmptyState'
 import { FilterBar } from '../components/FilterBar'
@@ -20,6 +20,7 @@ export function TransactionsView() {
   const [editorTransaction, setEditorTransaction] = useState(null)
   const [formMode, setFormMode] = useState('create')
   const [isFormOpen, setIsFormOpen] = useState(false)
+  const formSectionRef = useRef(null)
   const debouncedSearch = useDebouncedValue(searchInput, 300)
 
   useEffect(() => {
@@ -28,6 +29,21 @@ export function TransactionsView() {
       payload: { key: 'search', value: debouncedSearch },
     })
   }, [debouncedSearch, dispatch])
+
+  useEffect(() => {
+    if (!isFormOpen) {
+      return
+    }
+
+    const frameId = window.requestAnimationFrame(() => {
+      formSectionRef.current?.scrollIntoView({
+        behavior: 'smooth',
+        block: 'start',
+      })
+    })
+
+    return () => window.cancelAnimationFrame(frameId)
+  }, [isFormOpen])
 
   const categories = useMemo(
     () => getCategoryOptions(state.transactions),
@@ -142,6 +158,8 @@ export function TransactionsView() {
               <button
                 className="primary-button"
                 type="button"
+                aria-expanded={isFormOpen}
+                aria-controls="transaction-editor"
                 onClick={() => {
                   setFormMode('create')
                   setEditorTransaction(null)
@@ -160,6 +178,30 @@ export function TransactionsView() {
           )}
         </div>
       </section>
+
+      {state.role === 'admin' ? (
+        <section
+          id="transaction-editor"
+          ref={formSectionRef}
+          className={`inline-form-shell ${isFormOpen ? 'is-open' : ''}`}
+        >
+          {isFormOpen ? (
+            <div className="panel inline-form-panel animate-rise">
+              <InlineTransactionForm
+                key={`${formMode}-${editorTransaction?.id ?? 'new'}`}
+                mode={formMode}
+                transaction={editorTransaction}
+                onCancel={() => {
+                  setIsFormOpen(false)
+                  setEditorTransaction(null)
+                  setFormMode('create')
+                }}
+                onSubmit={handleSaveTransaction}
+              />
+            </div>
+          ) : null}
+        </section>
+      ) : null}
 
       <section className="metrics-row">
         <article className="metric-card animate-rise" style={{ '--delay': '0ms' }}>
@@ -211,26 +253,6 @@ export function TransactionsView() {
         onReset={resetFilters}
         resultCount={filteredTransactions.length}
       />
-
-      {state.role === 'admin' ? (
-        <section className={`inline-form-shell ${isFormOpen ? 'is-open' : ''}`}>
-          {isFormOpen ? (
-            <div className="panel inline-form-panel animate-rise">
-              <InlineTransactionForm
-                key={`${formMode}-${editorTransaction?.id ?? 'new'}`}
-                mode={formMode}
-                transaction={editorTransaction}
-                onCancel={() => {
-                  setIsFormOpen(false)
-                  setEditorTransaction(null)
-                  setFormMode('create')
-                }}
-                onSubmit={handleSaveTransaction}
-              />
-            </div>
-          ) : null}
-        </section>
-      ) : null}
 
       <section className="panel transactions-panel animate-rise" style={{ '--delay': '120ms' }}>
         <div className="panel-heading">

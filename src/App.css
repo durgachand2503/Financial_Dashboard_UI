@@ -1102,6 +1102,27 @@
   font-size: 1.06rem;
 }
 
+.hero-banner__meta div,
+.hero-visual-card,
+.story-badge,
+.filter-toolbar__meta,
+.settings-card__detail,
+.checklist-item,
+.legend-item {
+  min-width: 0;
+}
+
+.topbar-subtitle,
+.topbar-kpi small,
+.hero-checklist__item span,
+.checklist-item span,
+.legend-item div,
+.hero-mini-progress__header span,
+.budget-row__footer strong,
+.chart-stage__note {
+  overflow-wrap: anywhere;
+}
+
 .hero-banner__visual {
   position: relative;
   z-index: 1;
@@ -1853,6 +1874,10 @@
     border-color 150ms ease;
 }
 
+.legend-item div {
+  min-width: 0;
+}
+
 .legend-item:hover,
 .legend-item.is-active {
   background: linear-gradient(90deg, color-mix(in srgb, var(--accent-primary) 8%, transparent), var(--bg-subtle));
@@ -2039,8 +2064,9 @@
 }
 
 .inline-form-shell.is-open {
-  max-height: 760px;
+  max-height: 1200px;
   opacity: 1;
+  overflow: visible;
 }
 
 .inline-form-panel {
@@ -2583,6 +2609,8 @@
   border-radius: 14px;
   background: var(--bg-subtle);
   padding: 4px;
+  max-width: 100%;
+  flex-wrap: wrap;
 }
 
 .segmented-control button {
@@ -3062,6 +3090,84 @@
   }
 }
 
+@media (max-width: 860px) {
+  .panel-heading,
+  .chart-card__heading,
+  .budget-row__header,
+  .budget-row__footer,
+  .inline-transaction-form__header {
+    flex-direction: column;
+    align-items: stretch;
+  }
+
+  .topbar-actions,
+  .chart-card__actions,
+  .panel-actions,
+  .inline-transaction-form__actions {
+    width: 100%;
+  }
+
+  .chart-card__actions .pill-group,
+  .inline-transaction-form__actions,
+  .segmented-control {
+    width: 100%;
+  }
+
+  .chart-card__actions .pill-button,
+  .inline-transaction-form__actions > *,
+  .segmented-control button {
+    flex: 1 1 140px;
+  }
+
+  .filter-toolbar {
+    grid-template-columns: 1fr;
+  }
+
+  .filter-toolbar__meta,
+  .filter-toolbar > .ghost-button {
+    width: 100%;
+    justify-self: stretch;
+  }
+
+  .filter-toolbar > .ghost-button {
+    justify-content: center;
+  }
+
+  .hero-banner__meta {
+    display: grid;
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+  }
+
+  .dashboard-section-intro__badges {
+    display: grid;
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+    width: 100%;
+  }
+
+  .story-badge {
+    min-width: 0;
+  }
+
+  .checklist-summary {
+    grid-template-columns: 1fr;
+  }
+
+  .category-pill-row {
+    flex-wrap: nowrap;
+    overflow-x: auto;
+    padding-bottom: 4px;
+    scrollbar-width: none;
+  }
+
+  .category-pill-row::-webkit-scrollbar {
+    display: none;
+  }
+
+  .category-pill-row > * {
+    flex: 0 0 auto;
+  }
+}
+
 @media (max-width: 1180px) {
   .app-shell {
     display: block;
@@ -3247,8 +3353,52 @@
     min-width: 0;
   }
 
+  .topbar h2 {
+    font-size: clamp(1.85rem, 10vw, 2.35rem);
+  }
+
+  .topbar-subtitle {
+    font-size: 0.95rem;
+  }
+
   .chart-story__stats {
     grid-template-columns: 1fr;
+  }
+
+  .hero-banner__meta,
+  .dashboard-section-intro__badges {
+    grid-template-columns: 1fr;
+  }
+
+  .chart-stage {
+    min-height: 300px;
+    padding: 12px 10px 6px;
+  }
+
+  .chart-frame {
+    min-height: 0;
+  }
+
+  .hero-bars {
+    min-height: 112px;
+    gap: 8px;
+    padding: 14px 10px;
+  }
+
+  .hero-bars__bar {
+    max-width: 18px;
+  }
+
+  .donut-center {
+    width: 132px;
+  }
+
+  .donut-center span {
+    font-size: 1rem;
+  }
+
+  .donut-center small {
+    font-size: 0.72rem;
   }
 
   .story-badge {
@@ -3264,6 +3414,10 @@
     align-items: stretch;
   }
 
+  .topbar-actions {
+    width: 100%;
+  }
+
   .topbar-kpi {
     min-width: 0;
   }
@@ -3271,6 +3425,31 @@
   .topbar-side .topbar-actions {
     justify-content: flex-start;
     align-self: stretch;
+  }
+
+  .topbar-actions .icon-button,
+  .topbar-actions .avatar-button {
+    flex: 1 1 0;
+    width: auto;
+    min-width: 0;
+  }
+
+  .inline-transaction-form__actions > * {
+    width: 100%;
+  }
+
+  .checklist-item {
+    align-items: flex-start;
+  }
+
+  .mobile-bottom-nav {
+    width: min(calc(100% - 16px), 420px);
+    gap: 6px;
+    padding: 6px;
+  }
+
+  .mobile-bottom-nav__label {
+    font-size: 0.58rem;
   }
 
   .transactions-table td {
@@ -3288,6 +3467,36 @@
 
   .table-action-button {
     flex: 0 0 40px;
+  }
+}
+
+@media (max-width: 400px) {
+  .app-shell {
+    padding: 8px;
+  }
+
+  .hero-banner__content h3 {
+    font-size: clamp(1.72rem, 12vw, 2.15rem);
+  }
+
+  .topbar-kpi strong,
+  .hero-visual-card--main strong {
+    font-size: 1.35rem;
+  }
+
+  .pill-button,
+  .category-pill {
+    padding: 0 10px;
+    font-size: 0.78rem;
+  }
+
+  .mobile-bottom-nav__item {
+    min-height: 50px;
+    gap: 0;
+  }
+
+  .mobile-bottom-nav__label {
+    display: none;
   }
 }
 

@@ -177,6 +177,7 @@ export function InlineTransactionForm({ mode, transaction, onCancel, onSubmit })
         <label className={errors.description ? 'is-invalid' : ''}>
           Name
           <input
+            autoFocus
             type="text"
             value={formState.description}
             onChange={(event) => updateField('description', event.target.value)}
