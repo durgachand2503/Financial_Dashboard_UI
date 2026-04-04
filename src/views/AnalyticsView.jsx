@@ -28,7 +28,7 @@ export function AnalyticsView() {
   const { state } = useFinance()
   const [trendRange, setTrendRange] = useState(12)
 
-  const balanceTrend = useMemo(
+  const trendSeries = useMemo(
     () => getMonthlySeries(state.transactions, trendRange),
     [state.transactions, trendRange],
   )
@@ -40,9 +40,9 @@ export function AnalyticsView() {
     () => getInsights(state.transactions),
     [state.transactions],
   )
-  const latestBalance = balanceTrend.at(-1)?.balance ?? 0
+  const latestNet = trendSeries.at(-1)?.net ?? 0
   const leadingCategory = categoryBreakdown[0]
-  const peakNet = Math.max(...balanceTrend.map((entry) => Math.abs(entry.net)), 1)
+  const peakNet = Math.max(...trendSeries.map((entry) => Math.abs(entry.net)), 1)
 
   return (
     <div className="view-stack">
@@ -69,9 +69,9 @@ export function AnalyticsView() {
 
         <div className="hero-banner__visual analytics-hero__visual" aria-hidden="true">
           <div className="hero-visual-card hero-visual-card--main">
-            <span>Closing balance</span>
-            <strong className="financial-number">{formatCurrency(latestBalance)}</strong>
-            <small>Latest point in the visible analytics range</small>
+            <span>Latest month net</span>
+            <strong className="financial-number">{formatCurrency(latestNet)}</strong>
+            <small>Positive or negative movement in the current analytics range</small>
           </div>
 
           <div className="hero-visual-card hero-visual-card--split">
@@ -87,9 +87,9 @@ export function AnalyticsView() {
             </div>
           </div>
 
-          {balanceTrend.length ? (
+          {trendSeries.length ? (
             <div className="hero-bars analytics-hero__bars">
-              {balanceTrend.slice(-6).map((entry) => (
+              {trendSeries.slice(-6).map((entry) => (
                 <div key={entry.monthKey} className="hero-bars__item">
                   <span
                     className="hero-bars__bar"
@@ -107,8 +107,8 @@ export function AnalyticsView() {
 
       <section className="charts-grid charts-grid--feature">
         <ChartCard
-          title="Balance trend"
-          subtitle="A smooth balance line with gradient fill and zero reference."
+          title="Net movement"
+          subtitle="A smooth month-by-month net line with gradient fill and zero reference."
           actions={
             <div className="pill-group">
               {[6, 12].map((range) => (
@@ -124,11 +124,11 @@ export function AnalyticsView() {
             </div>
           }
         >
-          {balanceTrend.length ? (
+          {trendSeries.length ? (
             <ResponsiveContainer width="100%" height={320}>
-              <AreaChart data={balanceTrend}>
+              <AreaChart data={trendSeries}>
                 <defs>
-                  <linearGradient id="balanceFill" x1="0" x2="0" y1="0" y2="1">
+                  <linearGradient id="netFill" x1="0" x2="0" y1="0" y2="1">
                     <stop offset="5%" stopColor="#6366f1" stopOpacity={0.3} />
                     <stop offset="95%" stopColor="#6366f1" stopOpacity={0} />
                   </linearGradient>
@@ -150,9 +150,9 @@ export function AnalyticsView() {
                 <ReferenceLine y={0} stroke="var(--border)" strokeDasharray="4 4" />
                 <Area
                   type="monotone"
-                  dataKey="balance"
+                  dataKey="net"
                   stroke="#6366f1"
-                  fill="url(#balanceFill)"
+                  fill="url(#netFill)"
                   strokeWidth={3}
                   isAnimationActive
                 />
@@ -161,7 +161,7 @@ export function AnalyticsView() {
           ) : (
             <EmptyState
               title="No trend data"
-              description="Balance trend appears when transaction history is available."
+              description="Net movement appears when transaction history is available."
             />
           )}
         </ChartCard>

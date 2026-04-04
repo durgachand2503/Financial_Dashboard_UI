@@ -1,9 +1,14 @@
-﻿import { createContext } from 'react'
+import { createContext } from 'react'
 import {
   initialBudgetGoals,
   initialSavingsGoals,
   initialTransactions,
 } from '../data/mockData'
+import {
+  defaultColorMode,
+  defaultThemeId,
+  resolveStoredTheme,
+} from '../utils/themes'
 
 export const FinanceContext = createContext(null)
 const storageKey = 'financial-activity-dashboard-state'
@@ -11,7 +16,9 @@ const storageKey = 'financial-activity-dashboard-state'
 const defaultState = {
   activeView: 'dashboard',
   role: 'admin',
-  theme: 'dark',
+  theme: defaultThemeId,
+  colorMode: defaultColorMode,
+  notificationsEnabled: true,
   filters: {
     search: '',
     category: 'all',
@@ -35,10 +42,18 @@ export function loadInitialState() {
     }
 
     const parsed = JSON.parse(storedValue)
+    const { balancePin: _legacyBalancePin, ...storedState } = parsed
+    const resolvedTheme = resolveStoredTheme(parsed.theme, parsed.colorMode)
 
     return {
       ...fallback,
-      ...parsed,
+      ...storedState,
+      theme: resolvedTheme.themeId,
+      colorMode: resolvedTheme.colorMode,
+      notificationsEnabled:
+        typeof parsed.notificationsEnabled === 'boolean'
+          ? parsed.notificationsEnabled
+          : fallback.notificationsEnabled,
       filters: {
         ...fallback.filters,
         ...parsed.filters,
@@ -73,16 +88,22 @@ export function financeReducer(state, action) {
         role: action.payload,
       }
 
-    case 'TOGGLE_THEME':
+    case 'TOGGLE_COLOR_MODE':
       return {
         ...state,
-        theme: state.theme === 'dark' ? 'light' : 'dark',
+        colorMode: state.colorMode === 'dark' ? 'light' : 'dark',
       }
 
     case 'SET_THEME':
       return {
         ...state,
         theme: action.payload,
+      }
+
+    case 'SET_NOTIFICATIONS_ENABLED':
+      return {
+        ...state,
+        notificationsEnabled: Boolean(action.payload),
       }
 
     case 'SET_FILTER_VALUE':
@@ -150,6 +171,8 @@ export function persistState(state) {
       JSON.stringify({
         role: state.role,
         theme: state.theme,
+        colorMode: state.colorMode,
+        notificationsEnabled: state.notificationsEnabled,
         activeView: state.activeView,
         filters: state.filters,
         transactions: state.transactions,

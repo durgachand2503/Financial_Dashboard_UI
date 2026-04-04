@@ -1,13 +1,9 @@
-﻿import { Eye, MoonStar, ShieldCheck, Sparkles, SunMedium } from 'lucide-react'
+import { Eye, ShieldCheck } from 'lucide-react'
 import { DropdownSelect } from './DropdownSelect'
 import { useFinance } from '../context/useFinance'
 
 export function Sidebar({ items, activeView, onSelectView }) {
   const { state, dispatch } = useFinance()
-  const nextThemeLabel =
-    state.theme === 'dark' ? 'Switch to light mode' : 'Switch to dark mode'
-  
-  
 
   const roleOptions = [
     {
@@ -74,18 +70,6 @@ export function Sidebar({ items, activeView, onSelectView }) {
             }
           />
         </div>
-
-        <button
-          className="ghost-button sidebar-theme-toggle"
-          type="button"
-          aria-label={nextThemeLabel}
-          aria-pressed={state.theme === 'light'}
-          title={nextThemeLabel}
-          onClick={() => dispatch({ type: 'TOGGLE_THEME' })}
-        >
-          {state.theme === 'dark' ? <SunMedium size={16} /> : <MoonStar size={16} />}
-          <span>{state.theme === 'dark' ? 'Light mode' : 'Dark mode'}</span>
-        </button>
       </div>
     </aside>
   )

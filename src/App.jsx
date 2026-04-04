@@ -50,7 +50,7 @@ function App() {
       id: 'dashboard',
       label: 'Dashboard',
       shortLabel: 'Home',
-      description: 'Overview and summary',
+      description: 'Overview and activity',
       icon: LayoutDashboard,
     },
     {
@@ -64,7 +64,7 @@ function App() {
       id: 'analytics',
       label: 'Analytics',
       shortLabel: 'Charts',
-      description: 'Trend and charts',
+      description: 'Trends and charts',
       icon: ChartColumnBig,
     },
     {
@@ -86,7 +86,7 @@ function App() {
   const viewMap = {
     dashboard: {
       title: 'Dashboard',
-      subtitle: 'Track balances, compare income vs expenses, and review your latest transactions.',
+      subtitle: 'Compare income vs expenses, review recent activity, and keep your ledger in shape.',
       component: <DashboardView />,
     },
     transactions: {
@@ -96,7 +96,7 @@ function App() {
     },
     analytics: {
       title: 'Analytics',
-      subtitle: 'Explore monthly movement, balance trends, and chart-based financial patterns.',
+      subtitle: 'Explore monthly movement, category performance, and chart-based financial patterns.',
       component: <AnalyticsView />,
     },
     insights: {
@@ -106,7 +106,7 @@ function App() {
     },
     settings: {
       title: 'Settings',
-      subtitle: 'Adjust appearance, review persistence behavior, and reset the demo when needed.',
+      subtitle: 'Adjust appearance, notifications, and reset the demo when needed.',
       component: <SettingsView />,
     },
   }

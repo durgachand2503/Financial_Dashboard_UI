@@ -12,6 +12,7 @@ import {
   filterTransactions,
   formatCurrency,
   getCategoryOptions,
+  getTrackedBalance,
 } from '../utils/finance'
 
 export function TransactionsView() {
@@ -64,6 +65,10 @@ export function TransactionsView() {
   const expensesVisible = filteredTransactions
     .filter((transaction) => transaction.amount < 0)
     .reduce((runningTotal, transaction) => runningTotal + Math.abs(transaction.amount), 0)
+  const trackedBalance = useMemo(
+    () => getTrackedBalance(state.transactions),
+    [state.transactions],
+  )
 
   function handleSaveTransaction(transaction) {
     dispatch({
@@ -126,11 +131,11 @@ export function TransactionsView() {
 
         <div className="hero-banner__visual transactions-hero__visual">
           <div className="hero-visual-card hero-visual-card--main">
-            <span>Visible expenses</span>
-            <strong className="financial-number tone-danger-text">
-              {formatCurrency(expensesVisible)}
+            <span>Tracked balance</span>
+            <strong className="financial-number">
+              {formatCurrency(trackedBalance)}
             </strong>
-            <small>Based on the current transaction filters</small>
+            <small>All saved transactions combined into one running total</small>
           </div>
 
           <div className="hero-visual-card hero-visual-card--split">

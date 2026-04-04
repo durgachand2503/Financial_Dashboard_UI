@@ -176,37 +176,54 @@ export function getMonthlySeries(transactions, months = 6) {
   return filledSeries
 }
 
+export function getTrackedBalance(transactions) {
+  return transactions.reduce(
+    (runningTotal, transaction) => runningTotal + transaction.amount,
+    0,
+  )
+}
+
 export function getSummaryCards(transactions) {
   const monthlySeries = getMonthlySeries(transactions, 2)
   const currentMonth = monthlySeries.at(-1) ?? {
     income: 0,
     expenses: 0,
     net: 0,
-    balance: 0,
     label: 'Current',
+    monthKey: '',
   }
   const previousMonth = monthlySeries.at(-2) ?? {
     income: 0,
     expenses: 0,
     net: 0,
-    balance: 0,
     label: 'Previous',
+    monthKey: '',
   }
 
-  const totalBalance = transactions.reduce(
-    (runningTotal, transaction) => runningTotal + transaction.amount,
+  const currentMonthTransactions = transactions.filter(
+    (transaction) => transaction.date.slice(0, 7) === currentMonth.monthKey,
+  )
+  const previousMonthTransactions = transactions.filter(
+    (transaction) => transaction.date.slice(0, 7) === previousMonth.monthKey,
+  )
+  const currentActivity = currentMonthTransactions.reduce(
+    (runningTotal, transaction) => runningTotal + Math.abs(transaction.amount),
+    0,
+  )
+  const previousActivity = previousMonthTransactions.reduce(
+    (runningTotal, transaction) => runningTotal + Math.abs(transaction.amount),
     0,
   )
 
   return [
     {
-      key: 'balance',
-      label: 'Total Balance',
-      amount: totalBalance,
-      change: getChange(currentMonth.balance, previousMonth.balance),
-      helper: `${currentMonth.label} closing balance`,
+      key: 'activity',
+      label: 'Activity volume',
+      amount: currentActivity,
+      change: getChange(currentActivity, previousActivity),
+      helper: `${currentMonth.label} transaction flow`,
       accent: 'primary',
-      tone: currentMonth.balance >= previousMonth.balance ? 'success' : 'danger',
+      tone: currentActivity >= previousActivity ? 'success' : 'warn',
     },
     {
       key: 'income',
@@ -470,6 +487,8 @@ export function getExportPayload(state) {
     exportedAt: new Date().toISOString(),
     role: state.role,
     theme: state.theme,
+    colorMode: state.colorMode,
+    notificationsEnabled: state.notificationsEnabled,
     transactions: state.transactions,
     budgetGoals: state.budgetGoals,
     savingsGoals: state.savingsGoals,

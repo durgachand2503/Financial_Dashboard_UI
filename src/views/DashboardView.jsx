@@ -1,5 +1,11 @@
 ﻿import { useMemo, useState } from 'react'
-import { ArrowRight, Landmark, PiggyBank, TrendingDown, TrendingUp } from 'lucide-react'
+import {
+  Activity,
+  ArrowRight,
+  PiggyBank,
+  TrendingDown,
+  TrendingUp,
+} from 'lucide-react'
 import {
   Bar,
   BarChart,
@@ -26,10 +32,11 @@ import {
   getMonthlySeries,
   getRecentTransactions,
   getSummaryCards,
+  getTrackedBalance,
 } from '../utils/finance'
 
 const summaryIcons = {
-  balance: Landmark,
+  activity: Activity,
   income: TrendingUp,
   expenses: TrendingDown,
   savings: PiggyBank,
@@ -80,6 +87,10 @@ export function DashboardView() {
     () => getRecentTransactions(state.transactions, 5),
     [state.transactions],
   )
+  const trackedBalance = useMemo(
+    () => getTrackedBalance(state.transactions),
+    [state.transactions],
+  )
 
   const activeSlice = categoryBreakdown[activeCategoryIndex] ?? categoryBreakdown[0]
   const totalCategorySpend = categoryBreakdown.reduce(
@@ -103,6 +114,11 @@ export function DashboardView() {
     null,
   )
   const savingsRate = rangeIncome ? (rangeNet / rangeIncome) * 100 : 0
+  const currentMonthSummary = monthlySeries.at(-1) ?? {
+    income: 0,
+    expenses: 0,
+    net: 0,
+  }
 
   return (
     <div className="view-stack">
@@ -131,22 +147,22 @@ export function DashboardView() {
           <div className="hero-visual-card hero-visual-card--main">
             <span>Tracked balance</span>
             <strong className="financial-number">
-              {formatCurrency(summaryCards[0]?.amount ?? 0)}
+              {formatCurrency(trackedBalance)}
             </strong>
-            <small>Live value tied to transaction state</small>
+            <small>Visible only on the dashboard for a single high-level snapshot</small>
           </div>
 
           <div className="hero-visual-card hero-visual-card--split">
             <div>
               <span>Income</span>
               <strong className="financial-number tone-success-text">
-                {formatCurrency(summaryCards[1]?.amount ?? 0)}
+                {formatCurrency(currentMonthSummary.income)}
               </strong>
             </div>
             <div>
               <span>Expenses</span>
               <strong className="financial-number tone-danger-text">
-                {formatCurrency(summaryCards[2]?.amount ?? 0)}
+                {formatCurrency(currentMonthSummary.expenses)}
               </strong>
             </div>
           </div>
